@@ -1,6 +1,7 @@
 // Room themes (wall/floor materials) and decorations. buildDecor() is called by buildWorld() in game.js.
 const RT={foyer:['#5a4636','wood','#2e1e13'],living:['#4a3040','carpet','#301820'],kitchen:['#566058','tile','#8a8a80|#303030'],bedroom:['#3a4658','wood','#3a2a1c'],bath:['#6a7878','tile','#aab8b8|#667070'],library:['#3a2a20','carpet','#1c2a1c'],chapel:['#4a4a50','stone','#3a3a3e'],nursery:['#6a5a70','carpet','#58405a'],storage:['#3e3a30','wood','#241c14'],hall:['#4a3a2c','wood','#2e1e13'],yard:['#2c2822','wood','#18200f'],landing:['#4a3a2c','wood','#2e1e13'],cellar:['#2a2622','stone','#201e1b'],boiler:['#2e2a28','stone','#1c1a18'],ritual:['#2a1c1c','stone','#241616']};
 const RMc={},CM={};
+const DRL={living:'the couch cushions',kitchen:'the cabinets',library:'the shelves',chapel:'under the pew',nursery:'the toy box',storage:'the crates',cellar:'the crates',boiler:'the crates',foyer:'the table drawer',ritual:'the altar table'};   // searchable furniture
 const cm=c=>CM[c]||(CM[c]=new THREE.MeshStandardMaterial({color:c,roughness:.8}));
 function RM(t){if(RMc[t])return RMc[t];const[wc,fk,fc]=RT[t]||RT.hall,[a,b]=fc.split('|');
  const wt=tex(128,(g,w)=>{g.fillStyle=wc;g.fillRect(0,0,w,w);for(let x=0;x<w;x+=16){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x,0,8,w)}stain(g,w,90,.25);g.fillStyle='rgba(10,6,3,.7)';g.fillRect(0,w-14,w,14)},1,1);
@@ -72,10 +73,10 @@ function buildDecor(f){
     const sx=p[0]+dx*(C/2-.06),sz=p[1]+dz*(C/2-.06),im=new THREE.MeshBasicMaterial({color:0x40c060});
     bx(.22,.34,.04,sx,1.3,sz,ry,0x8a8070);bx(.05,.12,.05,sx,1.24,sz,ry,0x222222);add(new THREE.BoxGeometry(.07,.07,.05),im,sx,1.42,sz,ry);
     SW.push({x:p[0]+dx*(C/2-.9),z:p[1]+dz*(C/2-.9),f,zi,ind:im})}
-   if(sw_){}else if(f>=GF&&outer&&(c+r)%3==0){pl(1.5,1.9,winT,wx,1.9,wz,ry,0,true);
+   if(sw_){}else if(f>=GF&&outer&&(c+r)%3==0){pl(1.5,1.9,winT,wx,1.9,wz,ry,0,true);WIN.push([wx,wz,f,dx,dz]);
     if((c*3+r)%2==0){pl(1.9,2.5,drapeT,wx-dx*.5,1.3,wz-dz*.5,ry);BEDS.push([wx-dx*.25,wz-dz*.25,f,-dx,-dz,'E: hide behind the curtain',1.5])}}
    else if(!outer&&rr()<.1)pl(.9,1.1,pT[rr()*2|0],wx,1.8,wz,ry);
-   else if(!used.has(id)&&t!='hall'&&rr()<.2){const fx=p[0]+dx*(C/2-.5),fz=p[1]+dz*(C/2-.5);(furn[t]||table)(fx,fz,ry,dx,dz);OBS.push([fx,fz,1.05,f])}}
+   else if(!used.has(id)&&t!='hall'&&rr()<.2){const fx=p[0]+dx*(C/2-.5),fz=p[1]+dz*(C/2-.5);(furn[t]||table)(fx,fz,ry,dx,dz);OBS.push([fx,fz,1.05,f]);if(DRL[t])DRW.push([fx,fz,f,t])}}
   if(!used.has(id)&&t!='hall'&&rr()<.08)pl(2.6,2.6,rugT,p[0],.02,p[1],rr()*3,-Math.PI/2);
   if(rr()<.06)pl(2,2,stT,p[0]+rr()-.5,.03,p[1]+rr()-.5,0,-Math.PI/2)}
 }

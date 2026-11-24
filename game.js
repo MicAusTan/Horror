@@ -18,7 +18,7 @@ const ctr=(c,r)=>[c*C+C/2,r*C+C/2];
 const roomAt=(c,r)=>{if(MAP[r]&&MAP[r][c]==',')return'yard';for(const o of ROOMS)if(c>=o.c0&&c<=o.c1&&r>=o.r0&&r<=o.r1)return o.t;return'hall'};
 function loadMap(seed,size,nf){const g=genMap(seed,size,nf);MAPS=g.floors.map(f=>f.rows);RS=g.floors.map(f=>f.rooms);NF=MAPS.length;GF=g.gf||0;LOCKROOM=g.lockRoom;H=MAPS[0].length;W=MAPS[0][0].length;
  STAIRS=g.stairs.map(s=>({lo:s.lo,x0:s.c*C,x1:(s.c+2)*C,z0:s.r*C,z1:(s.r+1)*C}));
- items=[];bats=[];closets=[];ventP=[];cans=[];genP=null;OBS=[];noises=[];boxes=[];cdirs=[];keyItems=[];LOCKS=[];LKI={};DOORS=[];DRI={};
+ items=[];bats=[];closets=[];ventP=[];cans=[];genP=null;OBS=[];DRW=[];SR=[];WIN=[];noises=[];boxes=[];cdirs=[];keyItems=[];LOCKS=[];LKI={};DOORS=[];DRI={};
  MAPS.forEach((mp,f)=>{useF(f);const cl=[],lk=[],dl=[];
   mp.forEach((row,r)=>[...row].forEach((ch,c)=>{const p=[...ctr(c,r),f];
    if(ch=='F')items.push(p);if(ch=='B')bats.push(p);if(ch=='H')cl.push(p);if(ch=='V')ventP.push(p);if(ch=='J')cans.push(p);if(ch=='G')genP=p;if(ch=='D')doorP=p;if(ch=='N')noises.push(p);if(ch=='K')keyItems.push(p);if(ch=='L')lk.push([c,r]);if(ch=='d'||ch=='e')dl.push([c,r,ch]);if(ch=='S')spawn=p;if(ch=='M')mspawn=p;if(ch=='X')exitP=p}));
@@ -30,11 +30,11 @@ function loadMap(seed,size,nf){const g=genMap(seed,size,nf);MAPS=g.floors.map(f=
   RS[f].filter(o=>o.t=='nursery'||o.t=='boiler').forEach(o=>{const p=nfn((o.c0+o.c1)>>1,(o.r0+o.r1)>>1);if(p)boxes.push([p[0],p[1],f,o.t=='boiler'?'b':'m'])})});
  ZONES=[];ZI=[];RS.forEach((rs,f)=>{const o={rooms:rs.map(()=>{ZONES.push(f);return ZONES.length-1}),hall:0};ZONES.push(f);o.hall=ZONES.length-1;ZI.push(o)});
  useF(0)}
-const defH={doorT:5,dark:0,cut:1,floors:1,obj:1,size:2,fuses:4,mSpeed:5.2,wSpeed:2.8,hear:18,sight:14,drain:0,sdrain:0,tele:45,grace:30,revive:4};
+const defH={doorT:5,dark:0,cut:1,floors:1,obj:1,size:2,fuses:4,mSpeed:5.2,wSpeed:2.8,hear:18,voice:1,ambush:1,gate:1,finale:1,scares:1,sight:14,drain:0,sdrain:0,tele:45,grace:30,revive:4};
 const defP={sens:1,vol:1,prox:true,range:16,bright:1,fov:75,mvol:1,avol:.5,res:1,vmode:0,music:.6,js:true};
 const HS=ld('hh_h',defH),PS=ld('hh_p',defP);
 const PSch=[['sens','Mouse sensitivity',.3,2.5,.1],['mvol','Master volume',0,1,.05],['vmode','Microphone: 0 open, 1 push-to-talk (hold V), 2 muted',0,2,1],['avol','Ambience volume',0,1,.05],['music','Chase music volume',0,1,.05],['vol','Voice volume',0,1,.05],['range','Voice range (m)',4,40,1],['bright','Brightness',.5,3,.1],['fov','Field of view',60,100,1],['res','Render scale (lower = faster)',.5,1.5,.1]];
-const HSch=[['obj','Extra objectives: fuel + generator (0 off, 1 on)',0,1,1],['doorT','Monster door-breaking time (s)',1,20,1],['dark','Darkness mode: lights never work (0/1)',0,1,1],['cut','Monster can cut the lights (0/1)',0,1,1],['floors','Floors (1-3; 3 adds a basement)',1,3,1],['size','House size (1 small - 4 huge)',1,4,1],['fuses','Fuses needed',1,5,1],['mSpeed','Monster chase speed',1.5,10,.1],['wSpeed','Monster roam speed',1,8,.1],['hear','Monster hearing (m)',6,40,1],['sight','Monster sight (m)',6,30,1],['drain','Flashlight drain (%/s, 0 = infinite)',0,3,.1],['sdrain','Sprint drain (/s, 0 = infinite)',0,3,.1],['tele','Monster vent trip interval (s)',15,120,5],['grace','Grace period at start (s)',0,120,5],['revive','Revive time (s)',1,10,.5]];
+const HSch=[['obj','Extra objectives: fuel + generator (0 off, 1 on)',0,1,1],['doorT','Monster door-breaking time (s)',1,20,1],['dark','Darkness mode: lights never work (0/1)',0,1,1],['cut','Monster can cut the lights (0/1)',0,1,1],['floors','Floors (1-3; 3 adds a basement)',1,3,1],['size','House size (1 small - 4 huge)',1,4,1],['fuses','Fuses needed',1,5,1],['mSpeed','Monster chase speed',1.5,10,.1],['wSpeed','Monster roam speed',1,8,.1],['hear','Monster hearing (m)',6,40,1],['voice','Monster hears voice chat (0/1)',0,1,1],['ambush','Monster sets ambushes (0/1)',0,1,1],['gate','Gate must be forced open (0/1)',0,1,1],['finale','Finale: blackout + escalation (0/1)',0,1,1],['scares','Scripted scares (0/1)',0,1,1],['sight','Monster sight (m)',6,30,1],['drain','Flashlight drain (%/s, 0 = infinite)',0,3,.1],['sdrain','Sprint drain (/s, 0 = infinite)',0,3,.1],['tele','Monster vent trip interval (s)',15,120,5],['grace','Grace period at start (s)',0,120,5],['revive','Revive time (s)',1,10,.5]];
 function build(el,sch,o,key){el.innerHTML='';for(const[k,l,mn,mx,st]of sch){const r=document.createElement('label');
  r.innerHTML=`<span>${l}</span><input type="range" min="${mn}" max="${mx}" step="${st}" value="${o[k]}"><b>${o[k]}</b>`;
  const i=r.querySelector('input'),b=r.querySelector('b');i.oninput=()=>{o[k]=+i.value;b.textContent=i.value;sv(key,o);if(typeof applyVol=='function')applyVol();if(typeof resize=='function')resize()};el.append(r)}}
@@ -161,7 +161,7 @@ function resize(){R.setPixelRatio(PS.res||1);R.setSize(innerWidth,innerHeight,fa
 // ---------- game state ----------
 let peer,me,isHost=false,hconn,conns=[],started=false,S=null,mic=null;
 const P={};let M={x:0,z:0,ry:0,st:'patrol',tx:0,tz:0,t:0,lost:0};
-let F=[],B=[],Cn=[],GEN=0,over=null;
+let F=[],B=[],Cn=[],GEN=0,GT=0,over=null;
 const L={y:0,f:0,x:0,z:0,ry:0,pitch:0,stam:5,bat:100,fon:true,hid:null};
 const keys={};let act=false;
 const cfg=()=>isHost?HS:(S&&S.set)||HS;
@@ -183,7 +183,7 @@ function startJoin(){try{localStorage.setItem('hh_name',$('nm').value)}catch{}
  const code=$('cd').value.trim().toUpperCase();if(code.length!=5)return flash('Enter the 5-letter room code.');
  peer=new Peer();peer.on('error',e=>flash('Could not join: '+e.type));
  peer.on('open',id=>{me=id;hconn=peer.connect('hollowhouse-'+code,{reliable:true,serialization:'json'});
-  hconn.on('open',()=>{hconn.send({t:'hi',n:$('nm').value||'Guest'});$('code').textContent=code;view('lobby');$('wait').classList.remove('hide');setInterval(()=>{if(started)hconn.send({t:'p',x:L.x,z:L.z,ry:L.ry,hid:L.hid?1:0,spr:L.spr?1:0,y:L.y})},66)});
+  hconn.on('open',()=>{hconn.send({t:'hi',n:$('nm').value||'Guest'});$('code').textContent=code;view('lobby');$('wait').classList.remove('hide');setInterval(()=>{if(started)hconn.send({t:'p',x:L.x,z:L.z,ry:L.ry,hid:L.hid?1:0,spr:L.spr?1:0,y:L.y,v:Math.round((L.vol||0)*20)/20,br:L.bh?1:0})},66)});
   hconn.on('data',onClient);hconn.on('close',()=>{$('et').textContent='Host disconnected';$('end').classList.remove('hide')})});
  peer.on('call',answer);
 }
@@ -191,30 +191,40 @@ $('bh').onclick=startHost;$('bj').onclick=startJoin;$('code').style.cursor='poin
 function onHost(c,d){const p=P[c.peer];
  if(d.t=='hi'){if(started)return c.close();P[c.peer]=newP(d.n)}
  else if(!p)return;
- else if(d.t=='p'&&!p.down){Object.assign(p,{x:d.x,z:d.z,ry:d.ry,hid:d.hid,spr:d.spr,y:d.y||0})}
+ else if(d.t=='p'){if(!p.down)Object.assign(p,{x:d.x,z:d.z,ry:d.ry,hid:d.hid,spr:d.spr,y:d.y||0,v:d.v||0,br:d.br||0});else p.v=d.v||0}
  else if(d.t=='take'&&started){const a=d.k=='f'?F:d.k=='j'?Cn:d.k=='n'?Nf:d.k=='k'?Kf:B,pos=d.k=='f'?items:d.k=='j'?cans:d.k=='n'?noises:d.k=='k'?keyItems:bats;if(a[d.i]==0&&Math.hypot(pos[d.i][0]-p.x,pos[d.i][1]-p.z)<3&&(pos[d.i][2]||0)==Math.round((p.y||0)/FH))a[d.i]=1}
- else if(d.t=='gen'&&started&&HS.obj&&!GEN&&genP&&Cn.every(x=>x)&&Math.hypot(genP[0]-p.x,genP[1]-p.z)<4){GEN=1;if(M.vs=='walk')M.vs=null;if(!M.vs){M.st='invest';M.tx=genP[0];M.tz=genP[1];M.t=0;M.tf=0;M.xf=(M.f||0)==genP[2]?null:genP[2]}M.ev={n:(M.ev?M.ev.n:0)+1,x:genP[0],z:genP[1]}}
+ else if(d.t=='srch'&&started&&DRW[d.i]&&!SR[d.i]){const w=DRW[d.i];if(Math.hypot(w[0]-p.x,w[1]-p.z)<3.5&&w[2]==Math.round((p.y||0)/FH)){
+  if(d.s){M.ev={n:(M.ev?M.ev.n:0)+1,x:w[0],z:w[1],k:14};if((M.st=='patrol'||M.st=='search'||M.st=='invest')&&!M.vs&&(M.f||0)==w[2]&&Math.hypot(w[0]-M.x,w[1]-M.z)<8){M.st='invest';M.tx=w[0];M.tz=w[1];M.t=0;M.tf=0;M.xf=null}}
+  if(d.done){SR[d.i]=1;const o=drawerLoot(d.i);
+   if(o=='trap'){M.ev={n:(M.ev?M.ev.n:0)+1,x:w[0],z:w[1],k:1};if((M.st=='patrol'||M.st=='search'||M.st=='invest')&&(!M.vs||M.vs=='walk')){M.vs=null;M.st='invest';M.tx=w[0];M.tz=w[1];M.t=0;M.tf=0;M.xf=(M.f||0)==w[2]?null:w[2]}}
+   else if(o=='scare')M.ev={n:(M.ev?M.ev.n:0)+1,x:w[0],z:w[1],k:15}}}}
+ else if(d.t=='brace'&&started&&DOORS[d.i]&&!DOORS[d.i].open&&!DOORS[d.i].broken){const dd=DOORS[d.i];if(Math.hypot(dd.x-p.x,dd.z-p.z)<3.2&&dd.f==Math.round((p.y||0)/FH)){p.hdi=d.i;p.hdt=M.age||0}}
+ else if(d.t=='cry'&&started&&p.down&&(M.age||0)-(p.cryT==null?-99:p.cryT)>9){p.cryT=M.age||0;M.ev={n:(M.ev?M.ev.n:0)+1,x:p.x,z:p.z,k:20,w:p.n};   // a downed player can cry out: it draws the monster once, then it assumes later noise near them is them
+  if((M.st=='patrol'||M.st=='search'||M.st=='invest')&&!M.vs&&Math.round((p.y||0)/FH)==(M.f||0)&&Math.hypot(p.x-M.x,p.z-M.z)<22&&!(p.chk&&(M.age||0)-p.chk<25)){M.st='invest';M.tx=p.x;M.tz=p.z;M.t=0;M.tf=0;M.xf=null}}
+ else if(d.t=='gate'&&started){p.gh=M.age||0}
+ else if(d.t=='gen'&&started&&HS.obj&&!GEN&&genP&&Cn.every(x=>x)&&Math.hypot(genP[0]-p.x,genP[1]-p.z)<4){GEN=1;if(M.vs=='walk')M.vs=null;if(!M.vs){M.st='invest';M.tx=genP[0];M.tz=genP[1];M.t=0;M.tf=0;M.xf=(M.f||0)==genP[2]?null:genP[2]}M.ev={n:(M.ev?M.ev.n:0)+1,x:genP[0],z:genP[1],k:HS.finale!==0&&!HS.dark?3:undefined};if(HS.finale!==0&&!HS.dark)LZ.forEach(z=>{z.on=0})}
  else if(d.t=='mb'&&started&&MB[d.i]&&Math.hypot(MB[d.i].x-p.x,MB[d.i].z-p.z)<3&&MB[d.i].f==Math.round((p.y||0)/FH)){const b=MB[d.i];if(b.on){b.on=0;b.t=35+rnd()*40;b.cd=30}else if(!(b.cd>0)){b.on=1;b.t=22;M.ev={n:(M.ev?M.ev.n:0)+1,x:b.x,z:b.z,k:2};if((M.st=='patrol'||M.st=='search')&&(!M.vs||M.vs=='walk')){M.vs=null;M.st='invest';M.tx=b.x;M.tz=b.z;M.t=0;M.tf=0;M.xf=b.f==(M.f||0)?null:b.f}}}   // players can also START it, as a decoy
  else if(d.t=='dr'&&started&&DOORS[d.i]&&DOORS[d.i].f==Math.round((p.y||0)/FH)&&Math.hypot(DOORS[d.i].x-p.x,DOORS[d.i].z-p.z)<3.8){const dd=DOORS[d.i];
   if(dd.broken){}else if(dd.open){const blocked=Object.values(P).some(q=>!q.down&&Math.round((q.y||0)/FH)==dd.f&&Math.abs(q.x-dd.x)<2.3&&Math.abs(q.z-dd.z)<2.3)||(M.f==dd.f&&Math.hypot(M.x-dd.x,M.z-dd.z)<2.4);if(!blocked)dd.open=0}   // nobody can be shut inside the doorway
   else{dd.open=1;if(dd.cr){M.ev={n:(M.ev?M.ev.n:0)+1,x:dd.x,z:dd.z,k:7};if((M.st=='patrol'||M.st=='search')&&(!M.vs||M.vs=='walk')&&M.f==dd.f&&Math.hypot(M.x-dd.x,M.z-dd.z)<HS.hear){M.vs=null;M.st='invest';M.tx=dd.x;M.tz=dd.z;M.t=0;M.tf=0;M.xf=null}}}}   // an old door creaks and the monster may hear it
  else if(d.t=='unlock'&&started&&LOCKS[d.i]&&Kf.some(x=>x)&&LOCKS[d.i].f==Math.round((p.y||0)/FH)&&Math.hypot(LOCKS[d.i].x-p.x,LOCKS[d.i].z-p.z)<4){const l0=LOCKS[d.i];LOCKS.forEach(l=>{if(l.f==l0.f)l.open=1})}
  else if(d.t=='sw'&&started&&!HS.dark&&SW[d.i]&&SW[d.i].f==Math.round((p.y||0)/FH)&&Math.hypot(SW[d.i].x-p.x,SW[d.i].z-p.z)<3.4){const z=LZ[SW[d.i].zi];if(z)z.on^=1}
+ else if(d.t=='gasp'&&started){M.ev={n:(M.ev?M.ev.n:0)+1,x:p.x,z:p.z,k:10};if(['patrol','search','invest'].includes(M.st)&&(!M.vs||M.vs=='walk')&&Math.round((p.y||0)/FH)==(M.f||0)&&Math.hypot(p.x-M.x,p.z-M.z)<14){M.vs=null;M.st='search';M.lk=[p.x,p.z];M.ck=[];M.t=0;M.tf=0;M.tx=p.x;M.tz=p.z;M.xf=null}}
  else if(d.t=='noise'&&started&&Math.hypot(d.x-p.x,d.z-p.z)<20){M.ev={n:(M.ev?M.ev.n:0)+1,x:d.x,z:d.z,k:1};if(['patrol','search','invest'].includes(M.st)&&(!M.vs||M.vs=='walk')){M.vs=null;M.st='invest';M.tx=d.x;M.tz=d.z;M.t=0;M.tf=0;{const pf=Math.round((p.y||0)/FH);M.xf=pf==(M.f||0)?null:pf}}}
- else if(d.t=='rev'&&P[d.id]&&P[d.id].down&&Math.hypot(P[d.id].x-p.x,P[d.id].z-p.z)<3&&Math.abs((P[d.id].y||0)-(p.y||0))<2){const q=P[d.id];q.rp+=d.dt;if(q.rp>=HS.revive){q.down=0;q.rp=0}}}
-function snap(){const o={};for(const id in P){const p=P[id];o[id]=[p.x,p.z,p.ry,p.down,p.hid,p.n,p.spr,p.jv||0,p.y||0]}
- return{t:'s',go:started,P:o,m:[M.x,M.z,M.ry,M.st,(M.vs=='gone'||(M.age||0)<HS.grace)?1:0,M.py||0,M.y||0],e:M.ev,f:F,b:B,open:F.slice(0,HS.fuses).every(x=>x),over,set:HS,seed:SEED,j:Cn,gen:GEN,n:Nf,k:Kf,lk:LOCKS.map(l=>l.open),dr:DOORS.map(d=>d.broken?2:d.open),mb:MB.map(b=>b.on?1:(b.cd>0?2:0)),lz:LZ.map(z=>z.on),ids:Object.keys(P)}}
-function tick(){const p=P[me];if(started&&p&&!p.down){Object.assign(p,{x:L.x,z:L.z,ry:L.ry,hid:L.hid?1:0,spr:L.spr?1:0,y:L.y})}
+ else if(d.t=='rev'&&P[d.id]&&P[d.id].down&&Math.hypot(P[d.id].x-p.x,P[d.id].z-p.z)<3&&Math.abs((P[d.id].y||0)-(p.y||0))<2){const q=P[d.id];q.rp+=d.dt;if(q.rp>=HS.revive){q.down=0;q.rp=0;p.rv=(p.rv||0)+1}}}
+function snap(){const o={};for(const id in P){const p=P[id];o[id]=[p.x,p.z,p.ry,p.down,p.hid,p.n,p.spr,p.jv||0,p.y||0,p.cg||0,p.rv||0,p.rgn||0,+(p.rgx||0).toFixed(2),+(p.rgz||0).toFixed(2)]}
+ return{t:'s',go:started,P:o,m:[M.x,M.z,M.ry,M.st,(M.vs=='gone'||(M.age||0)<HS.grace)?1:0,M.py||0,M.y||0],e:M.ev,f:F,b:B,open:F.slice(0,HS.fuses).every(x=>x),over,set:HS,seed:SEED,j:Cn,gen:GEN,gt:+GT.toFixed(2),n:Nf,k:Kf,lk:LOCKS.map(l=>l.open),dr:DOORS.map(d=>d.broken?2:d.open),mb:MB.map(b=>b.on?1:(b.cd>0?2:0)),lz:LZ.map(z=>z.on),sr:DRW.map((_,i)=>SR[i]?1:0),ids:Object.keys(P)}}
+function tick(){const p=P[me];if(started&&p&&!p.down){Object.assign(p,{x:L.x,z:L.z,ry:L.ry,hid:L.hid?1:0,spr:L.spr?1:0,y:L.y,v:L.vol||0,br:L.bh?1:0})}else if(started&&p)p.v=L.vol||0
  S=snap();for(const c of conns)if(c.open)c.send(S);onState()}
 function onClient(d){if(d.t=='s'){S=d;onState()}}
 $('go').onclick=()=>{SEED=Math.random()*1e9|0;loadMap(SEED,HS.size,HS.floors);M.x=mspawn[0];M.z=mspawn[1];M.f=mspawn[2];M.y=M.f*FH;started=true;let i=0;for(const id in P){P[id].x=spawn[0]+(i%2)*.9;P[id].z=spawn[1]+(i>>1)*.9;P[id].y=spawn[2]*FH;i++}
- F=items.map(()=>0);B=bats.map(()=>0);Cn=cans.map(()=>0);GEN=0;Nf=noises.map(()=>0);Kf=keyItems.map(()=>0);LOCKS.forEach(l=>l.open=0);DOORS.forEach(d=>d.open=rnd()<.5?1:0);LZ=ZONES.map(()=>({on:HS.dark?0:1}));MB=boxes.map(p=>({x:p[0],z:p[1],f:p[2],k:p[3],on:0,t:25+rnd()*40}))};
+ F=items.map(()=>0);B=bats.map(()=>0);Cn=cans.map(()=>0);GEN=0;GT=0;Nf=noises.map(()=>0);Kf=keyItems.map(()=>0);LOCKS.forEach(l=>l.open=0);DOORS.forEach(d=>d.open=rnd()<.5?1:0);LZ=ZONES.map(()=>({on:HS.dark?0:1}));MB=boxes.map(p=>({x:p[0],z:p[1],f:p[2],k:p[3],on:0,t:25+rnd()*40}))};
 let began=false;
 function onState(){if(!S)return;DOPEN=!!S.open;if(S.dr)S.dr.forEach((v,i)=>{const d=DOORS[i];if(d){if(d.snd!==undefined&&d.snd!=v)v?sfx(d.cr?220:360,.35,.4,d.x,d.z,'bandpass'):sfx(120,.15,.5,d.x,d.z);d.snd=v;d.open=v?1:0;d.broken=v==2}});if(S.lk)S.lk.forEach((v,i)=>{const l=LOCKS[i];if(l){if(v&&!l.snd){l.snd=1;sfx(260,.9,.5,l.x,l.z,'bandpass')}l.open=v}});if(S.gen&&!genHumOn&&genP){genHumOn=true;startGenHum(genP[0],genP[1])}
  if(S.go&&!began){began=true;started=true;if(!isHost){SEED=S.seed;loadMap(S.seed,S.set.size,S.set.floors)}buildWorld();const i=S.ids.indexOf(me);L.f=spawn[2]||0;L.y=L.f*FH;L.x=spawn[0]+(i%2)*.9;L.z=spawn[1]+(i>>1)*.9;beginGame()}
  if(!began){$('pl').innerHTML=Object.values(S.P).map(p=>`<div>${p[5]}</div>`).join('')}
- if(S.e&&S.e.n!=lastEv){lastEv=S.e.n;if(S.e.k==5){sfx(90,.3,1,S.e.x,S.e.z);setTimeout(()=>sfx(150,.2,.8,S.e.x,S.e.z),110)}else if(S.e.k==6){sfx(60,.7,1,S.e.x,S.e.z);sfx(1400,.2,.6,S.e.x,S.e.z,'bandpass')}else if(S.e.k==8){sfx(80,.4,1,S.e.x,S.e.z);setTimeout(()=>sfx(1800,.15,.7,S.e.x,S.e.z,'bandpass'),60)}else if(S.e.k==7){sfx(240,.7,.6,S.e.x,S.e.z,'bandpass')}else if(S.e.k==3){sfx(70,.25,.9,S.e.x,S.e.z);sfx(2400,.08,.5,S.e.x,S.e.z,'highpass')}else if(S.e.k==1){sfx(1800,.5,.9,S.e.x,S.e.z,'bandpass');setTimeout(()=>sfx(2400,.4,.7,S.e.x,S.e.z,'bandpass'),160)}else sfx(110,.7,.9,S.e.x,S.e.z)}
- if(S.over&&!over){over=S.over;document.exitPointerLock();$('et').textContent=over=='win'?'You escaped.':'The house keeps you.';{const s=(performance.now()-L.t0)/1000|0;$('est').textContent='Time '+(s/60|0)+':'+String(s%60).padStart(2,'0')+'  |  Times downed '+(L.dn||0)+'  |  Fuses '+S.f.slice(0,S.set.fuses).reduce((a,b)=>a+b,0)+'/'+S.set.fuses+(S.set.obj?'  |  Generator '+(S.gen?'started':'not started'):'')}$('end').classList.remove('hide')}}
+ if(S.e&&S.e.n!=lastEv){lastEv=S.e.n;if(S.e.k==3)tip('dark','The lights went out. Look for the green wall switches to turn them back on - or use the dark.');if(S.e.k==9){sfx(1700,.55,.55,S.e.x,S.e.z,'bandpass');sfx(260,.5,.5,S.e.x,S.e.z)}else if(S.e.k==10){sfx(900,.35,.5,S.e.x,S.e.z,'bandpass')}else if(S.e.k==21){roomSnd(S.e.s,S.e.x,S.e.z)}else if(S.e.k==20){const ex=S.e.x,ez=S.e.z;sfx(260,.9,.4,ex,ez,'bandpass');setTimeout(()=>sfx(200,.8,.3,ex,ez,'bandpass'),350);toast(S.P[me]&&S.P[me][5]==S.e.w?'You cry out...':(S.e.w||'Someone')+' is calling for help!')}else if(S.e.k==17){showSil(S.e.i);sfx(60,.7,.7,S.e.x,S.e.z);sfx(1800,.6,.35,S.e.x,S.e.z,'bandpass')}else if(S.e.k==18){sfx(70,.5,1,S.e.x,S.e.z);sfx(300,.2,.8,S.e.x,S.e.z,'bandpass')}else if(S.e.k==19){const ex=S.e.x,ez=S.e.z;sfx(120,.7,.9,ex,ez);sfx(2500,.15,.5,ex,ez,'bandpass');setTimeout(()=>sfx(3200,.1,.3,ex,ez,'bandpass'),180);setTimeout(()=>sfx(2800,.08,.25,ex,ez,'bandpass'),320)}else if(S.e.k==16){sfx(60,.9,1,S.e.x,S.e.z);sfx(160,.3,.8,S.e.x,S.e.z,'bandpass')}else if(S.e.k==14){sfx(500,.18,.3,S.e.x,S.e.z,'bandpass')}else if(S.e.k==15){const ex=S.e.x,ez=S.e.z;for(let q=0;q<7;q++)setTimeout(()=>sfx(2600+rnd()*1500,.07,.3,ex+rnd()*2,ez+rnd()*2,'bandpass'),q*70);sfx(90,.5,.6,ex,ez)}else if(S.e.k==13){sfx(1100,.6,1,S.e.x,S.e.z,'bandpass');sfx(260,.5,.9,S.e.x,S.e.z);setTimeout(()=>sfx(1500,.3,.5,S.e.x,S.e.z,'bandpass'),120)}else if(S.e.k==11){sfx(80,1.3,.8,S.e.x,S.e.z);sfx(240,1,.45,S.e.x,S.e.z,'bandpass')}else if(S.e.k==12){sfx(70,.6,1,S.e.x,S.e.z);sfx(220,.25,.7,S.e.x,S.e.z,'bandpass')}else if(S.e.k==5){sfx(90,.3,1,S.e.x,S.e.z);setTimeout(()=>sfx(150,.2,.8,S.e.x,S.e.z),110)}else if(S.e.k==6){sfx(60,.7,1,S.e.x,S.e.z);sfx(1400,.2,.6,S.e.x,S.e.z,'bandpass')}else if(S.e.k==8){sfx(80,.4,1,S.e.x,S.e.z);setTimeout(()=>sfx(1800,.15,.7,S.e.x,S.e.z,'bandpass'),60)}else if(S.e.k==7){sfx(240,.7,.6,S.e.x,S.e.z,'bandpass')}else if(S.e.k==3){sfx(70,.25,.9,S.e.x,S.e.z);sfx(2400,.08,.5,S.e.x,S.e.z,'highpass')}else if(S.e.k==1){sfx(1800,.5,.9,S.e.x,S.e.z,'bandpass');setTimeout(()=>sfx(2400,.4,.7,S.e.x,S.e.z,'bandpass'),160)}else sfx(110,.7,.9,S.e.x,S.e.z)}
+ if(S.over&&!over){over=S.over;document.exitPointerLock();$('et').textContent=over=='win'?'You escaped.':'The house keeps you.';{const s=(performance.now()-L.t0)/1000|0;$('est').textContent='Time '+(s/60|0)+':'+String(s%60).padStart(2,'0')+'  |  Times downed '+(L.dn||0)+'  |  Fuses '+S.f.slice(0,S.set.fuses).reduce((a,b)=>a+b,0)+'/'+S.set.fuses+(S.set.obj?'  |  Generator '+(S.gen?'started':'not started'):'')+'\n'+Object.values(S.P).map(p=>p[5]+': caught '+(p[9]||0)+'x, revived teammates '+(p[10]||0)+'x').join('\n');$('est').style.whiteSpace='pre-line'}$('end').classList.remove('hide')}}
 async function beginGame(){L.t0=performance.now();$('xh').style.display='block';{const h=$('hint');h.textContent=(HS.obj||(S&&S.set&&S.set.obj))?'Find the fuses to restore the power. Gather fuel for the generator in the yard, start it, then run for the gate.  M: map   G: throw noisemaker   E: interact':'Find the fuses to restore the power, then run for the gate.  M: map   G: throw noisemaker   E: interact';setTimeout(()=>h.textContent='',24000)}$('menu').classList.add('hide');$('hud').classList.remove('hide');$('pause').classList.remove('hide');{const q=$('c').requestPointerLock();if(q&&q.catch)q.catch(()=>{})}
  if(PS.prox){try{mic=await navigator.mediaDevices.getUserMedia({audio:true})}catch{}}
  if(!mic){mic=new AudioContext().createMediaStreamDestination().stream}
@@ -237,7 +247,7 @@ function throwDecoy(){if(!began||over||(L.dec||0)<1||L.hid)return;const m=S.P[me
 const DN=300,dp0=new Float32Array(DN*3),dust=new THREE.Points(new THREE.BufferGeometry(),new THREE.PointsMaterial({color:0xcfc4a8,size:.045,transparent:true,opacity:.4,depthWrite:false}));
 for(let i=0;i<DN*3;i++)dp0[i]=rnd()*14;dust.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(DN*3),3));dust.frustumCulled=false;sc.add(dust);
 function updDust(dt){const c=cam.position,w=dust.geometry.attributes.position.array;for(let i=0;i<DN;i++){dp0[i*3+1]+=dt*.04;w[i*3]=((dp0[i*3]-c.x)%14+14)%14-7+c.x;w[i*3+1]=((dp0[i*3+1]-c.y)%6+6)%6-3+c.y;w[i*3+2]=((dp0[i*3+2]-c.z)%14+14)%14-7+c.z}dust.geometry.attributes.position.needsUpdate=true}
-let SPEC=null,mapOn=true,mapT=0,THR=0,LAMPS=[],CANDLES=[],SW=[],BEDS=[],ZONES=[],ZI=[],LZ=[],POOL=[],PSLOT=[],CHUNKS=[],gT=0;
+let DRW=[],SR=[],WIN=[],SPEC=null,mapOn=true,mapT=0,THR=0,LAMPS=[],CANDLES=[],SW=[],BEDS=[],ZONES=[],ZI=[],LZ=[],POOL=[],PSLOT=[],CHUNKS=[],gT=0;
 POOL=Array.from({length:5},()=>{const l=new THREE.PointLight(0xffd8a0,0,15);sc.add(l);return l});PSLOT=POOL.map(()=>({lamp:null,k:0,tg:0}));   // a small pool of real lights follows the nearest lit lamps
 function updAtmos(dt){const fd=L.f<GF?.105:(roomAt(L.x/C|0,L.z/C|0)=='yard'?.062:.085);sc.fog.density+=(fd-sc.fog.density)*.05;   // thicker fog in the basement, thinner outside
  if((gT+=dt)>.09){gT=0;const gc=$('gr'),gx=gc.getContext('2d'),im=gx.createImageData(96,96),d=im.data;for(let i=0;i<d.length;i+=4){const v=rnd()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}gx.putImageData(im,0,0);gc.style.opacity=.05+THR*.1}}   // film grain, heavier when the monster is near
@@ -257,13 +267,55 @@ function drawMap(){const cv=$('mm');cv.style.display=mapOn?'block':'none';if(!ma
  for(const k of vis){const kk=k.split(':');if(+kk[0]!=L.f)continue;const[c,r]=kk[1].split(',').map(Number),t=MAP[r]&&MAP[r][c];if(!t)continue;g.fillStyle=t=='#'?'#3a3028':t==','?'#1b2a14':t=='%'?'#222':t=='D'||t=='L'||t=='d'||t=='e'?'#8a5a2a':t=='X'?'#4a9a5a':t=='R'?'#b49a5a':'#7a6e5e';g.fillRect(ox+c*s,oy+r*s,s+.5,s+.5)}
  for(const id in S.P){if(id==me)continue;const p=S.P[id];if(Math.round((p[8]||0)/FH)!=L.f)continue;g.fillStyle=p[3]?'#c33':'#6ac';g.fillRect(ox+p[0]/C*s-1.5,oy+p[1]/C*s-1.5,3,3)}
  g.fillStyle='#fff';g.fillRect(ox+L.x/C*s-2,oy+L.z/C*s-2,4,4)}
+function breathe(dt){const hid=!!L.hid;if(L.bm==null)L.bm=5;   // hold SPACE in a hiding spot to hold your breath (5 s, then you gasp)
+ L.bh=hid&&!!keys.Space&&L.bm>0&&!L.bg;
+ if(L.bh){L.bm=Math.max(0,L.bm-dt);if(L.bm<=0){L.bg=1;L.bh=false;sfx(900,.35,.35,null,null,'bandpass');toHost({t:'gasp'})}}
+ else{L.bm=Math.min(5,L.bm+dt*(hid?.5:1.5));if(!keys.Space)L.bg=0}
+ const m=S&&S.m,dist=m?Math.hypot(m[0]-L.x,m[1]-L.z):99,sf=m&&Math.abs((m[6]||0)-L.y)<2.5,seek=hid&&m&&!m[4]&&sf&&['search','check','invest','closet','patrol','feign'].includes(m[3])&&dist<(m[3]=='check'||m[3]=='search'?14:8);
+ L.hidT=hid?(L.hidT||0)+dt:0;if(hid)tip('breath','While hiding, hold SPACE to hold your breath when something comes close. You only have about five seconds.');
+ const el=$('brt');if(el){const show=hid&&(seek||L.hidT<6||L.bh||L.bg);el.classList.toggle('hide',!show);
+  if(show){el.classList.toggle('warn',!!seek&&!L.bh);$('brl').textContent=L.bg&&!L.bh?'You gasp...':L.bh?'Holding your breath':seek?'HOLD SPACE - it is close':'Hold SPACE to hold your breath';$('bri').style.width=L.bm/5*100+'%'}}
+ $('c').style.filter=L.bh?'blur(1px) brightness(.8)':'';
+ return''}
+function drawerLoot(i){let h=((SEED>>>0)^Math.imul(i+1,-1640531535))>>>0;h=Math.imul(h^h>>>15,-2048144789)>>>0;h=Math.imul(h^h>>>13,-1028477387)>>>0;h=(h^h>>>16)>>>0;const r=h/4294967296;   // same result on every machine
+ return r<.32?'none':r<.62?'noise':r<.70?'noise2':r<.78?'bat':r<.90?'trap':'scare'}
+function toast(t){const e=$('ts');if(!e)return;e.textContent=t;e.style.opacity=1;clearTimeout(L.tt);L.tt=setTimeout(()=>{e.style.opacity=0},2600)}
+function searchDone(i){const o=drawerLoot(i);toHost({t:'srch',i,done:1});let m='Nothing but dust.';
+ if(o=='noise'){L.dec=(L.dec||0)+1;m='A noisemaker!'}else if(o=='noise2'){L.dec=(L.dec||0)+2;m='A handful of noisemakers!'}
+ else if(o=='bat'){if(cfg().drain){L.bat=Math.min(100,L.bat+40);m='A spare battery.'}else{L.dec=(L.dec||0)+1;m='A noisemaker!'}}
+ else if(o=='trap')m='It spills out with a crash!';else if(o=='scare')m='Something skitters out...';
+ toast(m)}
+const TIPS=(()=>{try{return JSON.parse(localStorage.getItem('hh_tips')||'{}')}catch{return{}}})();
+function tip(id,text){if(TIPS[id])return;TIPS[id]=1;try{localStorage.setItem('hh_tips',JSON.stringify(TIPS))}catch{}   // each tip shows once per browser (clear 'hh_tips' in localStorage to see them again)
+ const e=$('tp');if(!e)return;e.textContent=text;e.style.opacity=1;clearTimeout(L.tpt);L.tpt=setTimeout(()=>{e.style.opacity=0},7500)}
+let silM=null;
+function showSil(i){const w=WIN[i];if(!w||!FGS[GF])return;   // a figure standing outside a window: a dark cut-out laid over the pane
+ if(!silM){const t=tex(128,(g,s)=>{g.fillStyle='#000';g.beginPath();g.ellipse(s/2,s*.2,s*.12,s*.15,0,0,7);g.fill();g.fillRect(s/2-s*.05,s*.3,s*.1,s*.08);g.beginPath();g.moveTo(s*.24,s*.42);g.quadraticCurveTo(s/2,s*.3,s*.76,s*.42);g.lineTo(s*.72,s*.8);g.lineTo(s*.28,s*.8);g.closePath();g.fill();g.fillRect(s*.2,s*.42,s*.07,s*.5);g.fillRect(s*.73,s*.42,s*.07,s*.5);g.fillRect(s*.34,s*.8,s*.12,s*.2);g.fillRect(s*.54,s*.8,s*.12,s*.2)},1,1);
+  silM=new THREE.Mesh(new THREE.PlaneGeometry(1,1.75),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));silM.rotation.order='YXZ'}
+ FGS[GF].add(silM);silM.position.set(w[0]-w[3]*.04,1.85,w[1]-w[4]*.04);silM.rotation.y=Math.atan2(-w[3],-w[4]);silM.visible=true;L.silT=1.8}
+let obk='';
+function objHud(set){const el=$('ob');if(!el)return;const fu=S.f.slice(0,set.fuses).reduce((a,b)=>a+b,0),st=[['Find the fuses ('+fu+'/'+set.fuses+')',fu>=set.fuses]];
+ if(set.obj){const cu=S.j.reduce((a,b)=>a+b,0);st.push(['Find fuel cans ('+cu+'/'+S.j.length+')',cu>=S.j.length]);st.push(['Start the generator in the yard',!!S.gen])}
+ st.push([set.gate!==0?'Force the gate open (hold E - loud) and escape':'Reach the gate',false]);const cur=st.findIndex(x=>!x[1]),k=st.map(x=>x[0]+x[1]).join('|')+cur;if(k==obk)return;obk=k;
+ el.textContent='';el.classList.remove('hide');st.forEach((x,i)=>{const d=document.createElement('div');d.textContent=(x[1]?'\u2713 ':i==cur?'\u25B8 ':'\u2022 ')+x[0];d.style.opacity=x[1]?.45:i==cur?1:.65;d.style.textDecoration=x[1]?'line-through':'none';el.appendChild(d)})}
+let van=null,vbuf=null;
+function voiceLevel(){if(!mic||!PS.prox)return 0;
+ if(van===null){try{const ctx=new AudioContext(),src=ctx.createMediaStreamSource(mic);van=ctx.createAnalyser();van.fftSize=512;src.connect(van);vbuf=new Uint8Array(van.fftSize);van.ctx=ctx}catch(e){van=false}}
+ if(!van)return 0;if(van.ctx.state=='suspended')van.ctx.resume();
+ van.getByteTimeDomainData(vbuf);let s=0;for(let i=0;i<vbuf.length;i++){const v=(vbuf[i]-128)/128;s+=v*v}
+ return Math.min(1,Math.sqrt(s/vbuf.length)*7)}
 let last=performance.now();
 function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+ L.vol=Math.max(voiceLevel(),(L.vol||0)-dt*1.5);
+ if(silM&&silM.visible){L.silT-=dt;silM.scale.setScalar(.85+.2*Math.max(0,1-L.silT/1.8));if(L.silT<=0)silM.visible=false}
  if(isHost)sim(dt);if(MAPS.length)useF(L.f);
  const me_=S&&S.P[me],down=me_&&me_[3],set=cfg();
+ if(me_&&me_[11]!=null){if(L.rgn==null)L.rgn=me_[11];else if(me_[11]!=L.rgn){L.rgn=me_[11];L.rg=1.3;L.rv=[(me_[12]||0)*9,(me_[13]||0)*9];L.hid=null;sfx(80,.5,1)}}
  if(began&&!over){
   let pr='';
-  if(!down&&!L.hid&&document.pointerLockElement==$('c')){
+  if(L.rg>0&&!down){L.rg-=dt;const kk=Math.min(1,L.rg/.5),vx=L.rv[0]*kk*dt,vz=L.rv[1]*kk*dt;   // thrown back by a door breaking: no control for a moment
+   if(!hit(L.x+vx,L.z))L.x+=vx;if(!hit(L.x,L.z+vz))L.z+=vz;L.y=groundY(L.x,L.z,L.f);L.f=Math.round(L.y/FH);L.spr=false;L.mv=0;L.hid=null}
+  else if(!down&&!L.hid&&document.pointerLockElement==$('c')){
    const f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
    L.spr=!!keys.ShiftLeft&&L.stam>0&&(f||s);
    const sp=L.spr?6.2:3.4;L.stam=Math.max(0,Math.min(5,L.stam+(L.spr?-set.sdrain:.8)*dt));
@@ -272,8 +324,14 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   else{L.spr=false;L.mv=0}
   // interactions
   const near=(p,r)=>(p[2]||0)==L.f&&Math.hypot(p[0]-L.x,p[1]-L.z)<r;
-  if(L.hid){pr='E: leave closet (look around freely)';if(act){L.x+=L.hf[0]*1.4;L.z+=L.hf[1]*1.4;L.hid=null}}
+  if(!L.sa)L.sp=0;L.sa=0;let dwPr='';
+  const bth=breathe(dt);
+  if(L.hid){pr='E: leave closet (look around freely)'+bth;if(act){L.x+=L.hf[0]*1.4;L.z+=L.hf[1]*1.4;L.hid=null}}
   else if(!down){
+   // searchable furniture: hold E (takes priority over a tap of E so nothing else triggers by accident)
+   if(!items.some((p,i)=>S.f[i]==0&&near(p,1.8))&&!keyItems.some((p,i)=>S.k&&S.k[i]==0&&near(p,1.8))&&!(cans||[]).some((p,i)=>S.j&&S.j[i]==0&&near(p,1.8)))DRW.some((w,i)=>{if(!(S.sr&&S.sr[i])&&near(w,2.2)){const dur=1.2+(i%3)*.3;L.sa=1;act=false;
+    if(keys.KeyE){if(!L.sp)toHost({t:'srch',i,s:1});L.sp=(L.sp||0)+dt;L.sk=(L.sk||0)-dt;if(L.sk<=0){L.sk=.4;sfx(600+rnd()*300,.1,.2,null,null,'bandpass')}if(L.sp>=dur){L.sp=0;searchDone(i)}}else L.sp=0;
+    const n=Math.round(Math.min(1,(L.sp||0)/dur)*8);tip('search','Hold E on furniture to search it. Searching is quiet, but not silent - and some things bite back.');dwPr='Hold E: search '+DRL[w[3]]+(L.sp>0?' ['+'#'.repeat(n)+'-'.repeat(8-n)+']':'');return true}});
    items.some((p,i)=>{if(S.f[i]==0&&near(p,1.8)){pr='E: take fuse';if(act)toHost({t:'take',k:'f',i});return true}});
    bats.some((p,i)=>{if(set.drain&&S.b[i]==0&&near(p,1.8)){pr='E: take battery';if(act){L.bat=Math.min(100,L.bat+40);toHost({t:'take',k:'b',i})}return true}});
    noises.some((p,i)=>{if(S.n[i]==0&&near(p,1.8)){pr='E: take noisemaker';if(act){L.dec=(L.dec||0)+1;toHost({t:'take',k:'n',i})}return true}});
@@ -281,34 +339,37 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
    SW.some((s,i)=>{if(near([s.x,s.z,s.f],2.2)){pr=set.dark?'The power is out. The switch does nothing.':(S.lz&&S.lz[s.zi]?'E: switch the lights off':'E: switch the lights on');if(act&&!set.dark){sfx(1600,.05,.5);toHost({t:'sw',i})}return true}});
    BEDS.some(p=>{if(near(p,2.3)){pr=p[5]||'E: hide under the bed';if(act){L.hid=p;L.hf=[p[3],p[4]];L.x=p[0];L.z=p[1];L.hb=Math.atan2(-p[3],-p[4]);L.ry=L.hb;L.pitch=0;L.he=p[6]||.4;sfx(700,.2,.25,null,null,'bandpass')}return true}});
    keyItems.some((p,i)=>{if(S.k&&S.k[i]==0&&near(p,1.8)){pr='E: take the brass key';if(act)toHost({t:'take',k:'k',i});return true}});
-   DOORS.some((d,i)=>{if(near([d.x,d.z,d.f],3.1)){pr=d.broken?'The door has been smashed off its hinges.':d.open?'E: close the door':(d.cr?'E: open the old door (it will creak)':'E: open the door');if(act&&!d.broken)toHost({t:'dr',i});return true}});
+   DOORS.some((d,i)=>{if(near([d.x,d.z,d.f],3.1)){pr=d.broken?'The door has been smashed off its hinges.':d.open?'E: close the door':(d.cr?'E: open the old door (it will creak)':'E: open the door')+' | Hold SPACE: brace it shut';if(act&&!d.broken)toHost({t:'dr',i});if(!d.open&&!d.broken)tip('brace','Hold SPACE at a closed door to brace it. One person only slows the monster; two or more make it smash itself against the door and stagger.');if(!d.open&&!d.broken&&keys.Space){pr='Bracing the door... (more people hold it longer)';L.bt2=(L.bt2||0)-dt;if(L.bt2<=0){L.bt2=.1;toHost({t:'brace',i})}}return true}});
    LOCKS.some((l,i)=>{if(!l.open&&near([l.x,l.z,l.f],2.8)){const has=S.k&&S.k.some(x=>x);pr=has?'E: unlock the door':'The door is locked. Find the key.';if(act&&has){sfx(900,.12,.4,null,null,'bandpass');toHost({t:'unlock',i})}return true}});
    if(!S.open&&doorP&&near(doorP,3.5))pr='The front door is sealed. Restore the power.';
-   if(near(exitP,4)&&!(S.open&&(S.gen||!set.obj)))pr='The gate is locked.';
+   if(near(exitP,4)){const rd=S.open&&(S.gen||!set.obj);
+    if(!rd)pr='The gate is locked.';
+    else if(set.gate!==0&&(S.gt||0)<1){const n=Math.round((S.gt||0)*10);pr='Hold E: force the gate open (loud) ['+'#'.repeat(n)+'-'.repeat(10-n)+']'+(Object.keys(S.P).length>1?' - more hands make it faster':'');L.gtT=(L.gtT||0)-dt;if(keys.KeyE&&L.gtT<=0){L.gtT=.1;toHost({t:'gate'})}}}
    if(set.obj){cans.some((p,i)=>{if(S.j[i]==0&&near(p,1.8)){pr='E: take fuel can';if(act)toHost({t:'take',k:'j',i});return true}});
     if(genP&&near(genP,2.4)&&!S.gen){const got=S.j.reduce((a,b)=>a+b,0);if(got==cans.length){pr='E: start the generator (it is very loud)';if(act)toHost({t:'gen'})}else pr='The generator needs fuel ('+got+'/'+cans.length+')'}}
    closets.some((p,i)=>{if(near(p,2)){pr='E: hide';if(act){const f=cdirs[i];L.hid=p;L.hf=f;L.x=p[0];L.z=p[1];L.hb=Math.atan2(-f[0],-f[1]);L.ry=L.hb;L.pitch=0;L.he=1.5;sfx(700,.2,.25,null,null,'bandpass')}return true}});
    for(const id in S.P){const q=S.P[id];if(id!=me&&q[3]&&Math.hypot(q[0]-L.x,q[1]-L.z)<2){pr='Hold E: revive '+q[5];if(keys.KeyE)toHost({t:'rev',id,dt});}}
-  }else pr='You are down. A teammate must revive you.'+(SPEC?' (Q: switch teammate)':'');
+  }else{pr='You are down. A teammate must revive you. SPACE: cry out (draws the monster)'+(SPEC?' | Q: switch teammate':'');L.cryC=Math.max(0,(L.cryC||0)-dt);if(keys.Space&&L.cryC<=0){L.cryC=10;toHost({t:'cry'})}}
+  if(dwPr)pr=dwPr;
   act=false;$('pr').textContent=pr;
   // flashlight
   if(L.fon&&L.bat>0)L.bat=Math.max(0,L.bat-set.drain*dt);
-  {const ms=S.m[3],mdx=Math.hypot(S.m[0]-L.x,S.m[1]-L.z)+(Math.abs((S.m[6]||0)-L.y)>2?12:0);
-   THR=S.m[4]?0:Math.min(1,Math.max(0,1-mdx/24)*((ms=='chase'||ms=='stare'||ms=='loom')?1.35:1));   // 0 = far away, 1 = on top of you
+  {const ms=S.m[3];if(ms=='wind')tip('lunge','It is about to lunge! Sprint straight away, or sidestep at the last moment - if it misses, it is stunned for a few seconds.');const mdx=Math.hypot(S.m[0]-L.x,S.m[1]-L.z)+(Math.abs((S.m[6]||0)-L.y)>2?12:0);
+   THR=S.m[4]?0:Math.min(1,Math.max(0,1-mdx/24)*(['chase','stare','loom','wind','lunge','rise'].includes(ms)?1.35:1));   // 0 = far away, 1 = on top of you
    const bad=(ms=='stare'&&rnd()<.4)||(L.bat<15&&rnd()<.15)||rnd()<THR*THR*.45;
    fl.intensity=L.fon&&L.bat>0&&(!down||SPEC)?(bad?(rnd()<.3?0:.25):(.6+L.bat/100*1.8)*PS.bright*(1-.4*THR)):0}
   amb.intensity=(set.dark?.2:.3)*PS.bright*(L.f<GF?.6:1)*(1-.35*THR*(rnd()<.2?1:.3));
   $('hud').style.display=set.drain||set.sdrain?'block':'none';$('st').firstChild.style.width=L.stam/5*100+'%';$('bat').firstChild.style.width=L.bat+'%';
-  $('top').textContent=`Fuses ${S.f.slice(0,set.fuses).reduce((a,b)=>a+b,0)} / ${set.fuses}`+(S.open?' - Power on':'')+(set.obj?' | Fuel '+S.j.reduce((a,b)=>a+b,0)+'/'+S.j.length+(S.gen?' | Generator running - reach the gate!':''):(S.open?' - reach the gate!':''))+' | '+(t=>t[0].toUpperCase()+t.slice(1))(roomAt(L.x/C|0,L.z/C|0))+(NF>1?' ('+(NF==3?['basement','ground floor','upstairs']:['ground floor','upstairs'])[L.f]+')':'')+(()=>{const d=Object.values(S.P).filter(p=>p[3]).map(p=>p[5]);return d.length?' | Down: '+d.join(', '):''})()+(PS.prox&&mic?' | Mic: '+(PS.vmode==2?'muted':PS.vmode==1?(keys.KeyV?'talking':'hold V to talk'):'open'):'')+(L.dec?' | Noisemakers: '+L.dec+' (G to throw)':'')+(S.k&&S.k.some(x=>x)&&LOCKS.some(l=>!l.open)?' | Key found':'');
-  $('dn').style.display=down?'block':'none';if(down&&!L.pd){L.dn=(L.dn||0)+1;L.hid=null;const jv=me_[7];if(PS.js!==false){L.js=L.jt=jv==1?1.8:1.1;L.jv=jv;scream(jv)}}L.pd=down;
+  $('top').textContent=`Fuses ${S.f.slice(0,set.fuses).reduce((a,b)=>a+b,0)} / ${set.fuses}`+(S.open?' - Power on':'')+(set.obj?' | Fuel '+S.j.reduce((a,b)=>a+b,0)+'/'+S.j.length+(S.gen?' | Generator running - reach the gate!':''):(S.open?' - reach the gate!':''))+' | '+(t=>t[0].toUpperCase()+t.slice(1))(roomAt(L.x/C|0,L.z/C|0))+(NF>1?' ('+(NF==3?['basement','ground floor','upstairs']:['ground floor','upstairs'])[L.f]+')':'')+(()=>{const d=Object.values(S.P).filter(p=>p[3]).map(p=>p[5]);return d.length?' | Down: '+d.join(', '):''})()+(PS.prox&&mic?' | Mic: '+(PS.vmode==2?'muted':PS.vmode==1?(keys.KeyV?'talking':'hold V to talk'):'open'):'')+(PS.prox&&mic&&L.vol>.3&&set.voice!==0?' | Too loud!':'')+(L.dec?' | Noisemakers: '+L.dec+' (G to throw)':'')+(S.k&&S.k.some(x=>x)&&LOCKS.some(l=>!l.open)?' | Key found':'');objHud(set);
+  $('dn').style.display=down?'block':'none';if(down&&!L.pd){tip('down','You are down. A teammate can revive you. Press SPACE to cry out - it draws the monster once, but your team will know where you are.');L.dn=(L.dn||0)+1;L.hid=null;const jv=me_[7];if(PS.js!==false){L.js=L.jt=jv==1?1.8:jv==4?1.4:1.1;L.jv=jv;scream(jv)}}L.pd=down;
   cam.fov=PS.fov;cam.updateProjectionMatrix();
-  cam.position.set(L.x,L.y+(down?.5:(L.hid?(L.he||1.5):1.6))+(L.mv?Math.sin(now/(L.spr?90:150))*.045:0)+(L.js>0?(rnd()-.5)*(L.jv==2?.3:.12):0)+(THR>.6?(rnd()-.5)*.015*THR:0),L.z);cam.rotation.set(L.pitch,L.ry,0,'YXZ');specCam(down);fl.position.copy(cam.position);tg.position.set(cam.position.x-Math.sin(cam.rotation.y)*Math.cos(cam.rotation.x),cam.position.y+Math.sin(cam.rotation.x),cam.position.z-Math.cos(cam.rotation.y)*Math.cos(cam.rotation.x));
+  cam.position.set(L.x,L.y+(down?.5:(L.hid?(L.he||1.5):1.6))-(L.rg>0?Math.min(1,L.rg*2.5,(1.3-L.rg)*6):0)+(L.mv?Math.sin(now/(L.spr?90:150))*.045:0)+(L.js>0?(rnd()-.5)*(L.jv==2?.3:L.jv==4?.22:.12):0)+(THR>.6?(rnd()-.5)*.015*THR:0),L.z);cam.rotation.set(L.pitch,L.ry,L.rg>0?Math.sin(L.rg*9)*.5*Math.min(1,L.rg*3):0,'YXZ');specCam(down);fl.position.copy(cam.position);tg.position.set(cam.position.x-Math.sin(cam.rotation.y)*Math.cos(cam.rotation.x),cam.position.y+Math.sin(cam.rotation.x),cam.position.z-Math.cos(cam.rotation.y)*Math.cos(cam.rotation.x));
   if((mapT+=dt)>.15){mapT=0;drawMap()}updDust(dt);updCues();updAtmos(dt);cullChunks(CHUNKS,cam.position.x,cam.position.z,Math.max(0,Math.min(NF-1,Math.round((cam.position.y-1.6)/FH))),40);
   // monster & others
-  const[mx,mz,mry,mst,gone]=S.m;mon.visible=!gone;mon.position.x+=(mx-mon.position.x)*.3;mon.position.z+=(mz-mon.position.z)*.3;mon.rotation.y=mry;mon.rotation.z=Math.sin(now/400)*.05+(mst=='chase'?Math.sin(now/40)*.03:0);limbs.forEach((a,i)=>a.rotation.x=Math.sin(now/(mst=='chase'?120:380)+i*3)*.35);mon.position.y=S.m[5]+(S.m[6]||0);
-  if(L.js>0){L.js-=dt;L.jsd=1;let a=Math.atan2(L.x-mx,L.z-mz)-L.ry;a=Math.atan2(Math.sin(a),Math.cos(a));if(L.js>L.jt-.5)L.ry+=a*.25;const dd=1+(L.jv==1?1.5*L.js/L.jt:0);mon.visible=true;mon.scale.setScalar(1.3);mon.position.set(L.x-Math.sin(L.ry)*dd,L.y-2.6-(L.jv==3?1.6*L.js/L.jt:0),L.z-Math.cos(L.ry)*dd);mon.rotation.set(0,L.ry+Math.PI,0);L.pitch+=(.3-L.pitch)*.3}
+  const[mx,mz,mry,mst,gone]=S.m;mon.visible=!gone;mon.position.x+=(mx-mon.position.x)*.3;mon.position.z+=(mz-mon.position.z)*.3;mon.rotation.order='YXZ';mon.rotation.x=mst=='wind'?-.4:mst=='lunge'?.75:mst=='recover'?.95:mst=='rise'?-.2:0;mon.rotation.y=mry;mon.rotation.z=Math.sin(now/400)*.05+(mst=='chase'?Math.sin(now/40)*.03:0);limbs.forEach((a,i)=>a.rotation.x=Math.sin(now/((mst=='chase'||mst=='lunge')?120:380)+i*3)*.35);mon.position.y=S.m[5]+(S.m[6]||0);
+  if(L.js>0){L.js-=dt;L.jsd=1;let a=Math.atan2(L.x-mx,L.z-mz)-L.ry;a=Math.atan2(Math.sin(a),Math.cos(a));if(L.js>L.jt-.5)L.ry+=a*.25;const dd=1+(L.jv==1?1.5*L.js/L.jt:0)+(L.jv==4?2.6*L.js/L.jt:0);mon.visible=true;mon.scale.setScalar(1.3);mon.position.set(L.x-Math.sin(L.ry)*dd,L.y-2.6-(L.jv==3?1.6*L.js/L.jt:0),L.z-Math.cos(L.ry)*dd);mon.rotation.set(0,L.ry+Math.PI,0);L.pitch+=(.3-L.pitch)*.3}
   else if(L.jsd){L.jsd=0;mon.scale.setScalar(1);mon.position.set(mx,S.m[5]+(S.m[6]||0),mz)}
-  const md=Math.hypot(mx-L.x,mz-L.z)+(Math.abs((S.m[6]||0)-L.y)>2?12:0);audio(dt,md,mst,gone,down);$('vig').style.opacity=L.js>0?1:Math.max(down?0:THR*.4,((mst=='chase'||mst=='stare'||mst=='loom')&&!down?Math.min(1,Math.max(0,1-md/22)):0));
+  const md=Math.hypot(mx-L.x,mz-L.z)+(Math.abs((S.m[6]||0)-L.y)>2?12:0);audio(dt,md,mst,gone,down);$('vig').style.opacity=L.js>0?1:Math.max(down?0:THR*.4,(['chase','stare','loom','wind','lunge','rise'].includes(mst)&&!down?Math.min(1,Math.max(0,1-md/22)):0));
   for(const id in S.P){if(id==me)continue;const p=S.P[id],o=av[id]||(av[id]=avatar(p[5],id));
    const spd=Math.hypot(p[0]-o.position.x,p[1]-o.position.z);o.position.x+=(p[0]-o.position.x)*.3;o.position.z+=(p[1]-o.position.z)*.3;o.position.y+=((p[8]||0)-o.position.y)*.3;o.userData.legs.forEach((l,i)=>l.rotation.x=Math.sin(now/110+i*Math.PI)*Math.min(.7,spd*3));o.rotation.y=p[2];o.visible=!p[4]&&id!=SPEC;o.scale.y=p[3]?.35:1;
    const v=voices[id];if(v)v.volume=PS.prox?Math.max(0,1-Math.hypot(p[0]-L.x,p[1]-L.z)/PS.range)*PS.vol*PS.mvol:0}
@@ -316,7 +377,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   S.f.forEach((v,i)=>fm[i].visible=!v&&i<set.fuses);jm.forEach((o,i)=>o.visible=!S.j[i]&&!!set.obj);if(genM){genM.visible=!!set.obj;genLamp.material.color.setHex(S.gen?0x30ff50:0x802020)}S.b.forEach((v,i)=>bm[i].visible=!v&&set.drain>0);nm.forEach((o,i)=>o.visible=!S.n[i]);
   DOORM.forEach((h,i)=>{if(h&&DOORS[i]){h.rotation.y+=((DOORS[i].open?-1.2:0)-h.rotation.y)*.2;h.visible=!DOORS[i].broken}});
  LOCKM.forEach((h,i)=>{if(h&&LOCKS[i])h.rotation.y+=((LOCKS[i].open?-1.5:0)-h.rotation.y)*.06});km.forEach((o,i)=>o.visible=!(S.k&&S.k[i]));
- if(doorM)doorM.rotation.y+=((S.open?-1.5:0)-doorM.rotation.y)*.05;{const go=S.open&&(S.gen||!set.obj);gateLeaves.forEach((o,i)=>o.rotation.y+=((go?(i?1.4:-1.4):0)-o.rotation.y)*.04);if(gateLight)gateLight.color.setHex(go?0x30ff60:0xff3020)}exm.material.emissive.setHex((S.open&&(S.gen||!set.obj))?0x108030:0x300808);
+ if(doorM)doorM.rotation.y+=((S.open?-1.5:0)-doorM.rotation.y)*.05;{const rd=S.open&&(S.gen||!set.obj),go=rd&&(set.gate===0||(S.gt||0)>=1);gateLeaves.forEach((o,i)=>o.rotation.y+=((go?(i?1.4:-1.4):0)-o.rotation.y)*.04);if(gateLight){gateLight.color.setHex(go?0x30ff60:rd?0xffa030:0xff3020);gateLight.intensity=rd&&!go&&S.gt>0?.9+.6*Math.sin(now/90):.9}exm.material.emissive.setHex(go?0x108030:rd?0x503008:0x300808)}
  }
  R.render(sc,cam)}
 requestAnimationFrame(frame);
