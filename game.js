@@ -235,7 +235,7 @@ function answer(call){(async()=>{if(!mic){try{mic=PS.prox?await navigator.mediaD
 function hook(call,id){call.on('stream',s=>{if(voices[id])return;const a=new Audio();a.srcObject=s;a.play().catch(()=>{});voices[id]=a})}
 
 // ---------- local player loop ----------
-addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='KeyG')throwDecoy();if(e.code=='KeyQ')L.si=(L.si||0)+1;if(e.code=='KeyM')mapOn=!mapOn;if(e.code=='KeyE')act=true;if(e.code=='KeyF')L.fon=!L.fon});
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='KeyG')throwDecoy();if(e.code=='KeyQ')L.si=(L.si||0)+1;if(e.code=='KeyM')bigMap=!bigMap;if(e.code=='KeyN')mapOn=!mapOn;if(e.code=='KeyE')act=true;if(e.code=='KeyF')L.fon=!L.fon});
 addEventListener('keyup',e=>keys[e.code]=0);
 $('c').onclick=()=>{if(began)$('c').requestPointerLock()};$('res').onclick=()=>$('c').requestPointerLock();
 document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement==$('c')){$('ph').textContent='Paused';$('res').textContent='Resume'}if(began&&!over)$('pause').classList.toggle('hide',document.pointerLockElement==$('c'))});
@@ -262,11 +262,23 @@ function updCues(){const mm=S.m,set=cfg(),dy=f=>Math.abs((mm[6]||0)-f*FH)>2?12:0
  PSLOT.forEach((s,i)=>{const pl=POOL[i];if(s.lamp){const l=s.lamp;s.tg=want.has(l)?l.base*l.fl:0;pl.position.set(l.x,l.f*FH+l.y,l.z);pl.distance=l.rg;pl.color.setHex(l.candle?0xffaa55:0xffd8a0)}s.k+=(s.tg-s.k)*.25;pl.intensity=s.k*(L.f<GF?.8:1)});
  for(const s of SW)s.ind.color.setHex(set.dark?0x802020:(S.lz&&S.lz[s.zi]?0x40c060:0xc03020))}const vis=new Set();
 function specCam(down){SPEC=null;if(!down||L.js>0)return;const al=Object.keys(S.P).filter(id=>id!=me&&!S.P[id][3]);if(!al.length)return;SPEC=al[(L.si||0)%al.length];const p=S.P[SPEC];cam.position.set(p[0],(p[8]||0)+1.6,p[1]);cam.rotation.set(0,p[2],0,'YXZ')}
-function drawMap(){const cv=$('mm');cv.style.display=mapOn?'block':'none';if(!mapOn)return;const g=cv.getContext('2d'),s=Math.min(180/W,140/H),ox=(180-W*s)/2,oy=(140-H*s)/2,cx=L.x/C|0,cy=L.z/C|0;
- for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)vis.add(L.f+':'+(cx+a)+','+(cy+b));g.clearRect(0,0,180,140);
- for(const k of vis){const kk=k.split(':');if(+kk[0]!=L.f)continue;const[c,r]=kk[1].split(',').map(Number),t=MAP[r]&&MAP[r][c];if(!t)continue;g.fillStyle=t=='#'?'#3a3028':t==','?'#1b2a14':t=='%'?'#222':t=='D'||t=='L'||t=='d'||t=='e'?'#8a5a2a':t=='X'?'#4a9a5a':t=='R'?'#b49a5a':'#7a6e5e';g.fillRect(ox+c*s,oy+r*s,s+.5,s+.5)}
- for(const id in S.P){if(id==me)continue;const p=S.P[id];if(Math.round((p[8]||0)/FH)!=L.f)continue;g.fillStyle=p[3]?'#c33':'#6ac';g.fillRect(ox+p[0]/C*s-1.5,oy+p[1]/C*s-1.5,3,3)}
- g.fillStyle='#fff';g.fillRect(ox+L.x/C*s-2,oy+L.z/C*s-2,4,4)}
+let bigMap=false;
+const MCOL=t=>t=='#'?'#2a211b':t==','?'#1d2b16':t=='%'?'#2a2a2a':(t=='D'||t=='L'||t=='d'||t=='e')?'#9a6a30':t=='X'?'#4a9a5a':t=='R'?'#c0a45a':'#6b5f50';
+function mapCells(g,cs,ox,oy,c0,c1,r0,r1,grid){const w=Math.ceil(cs)+(grid?-1:1);for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){if(!vis.has(L.f+':'+c+','+r))continue;const t=MAP[r]&&MAP[r][c];if(!t)continue;g.fillStyle=MCOL(t);g.fillRect(Math.floor(ox+c*cs),Math.floor(oy+r*cs),w,w)}}
+function mapMarks(g,cs,ox,oy,big){g.textAlign='center';
+ for(const id in S.P){if(id==me)continue;const p=S.P[id];if(Math.round((p[8]||0)/FH)!=L.f)continue;const x=ox+p[0]/C*cs,y=oy+p[1]/C*cs;g.fillStyle=p[3]?'#c33':'#6ac';g.beginPath();g.arc(x,y,big?6:5,0,7);g.fill();if(big){g.fillStyle='#d8cfb8';g.font='12px Georgia';g.fillText(p[5],x,y-10)}}
+ const x=ox+L.x/C*cs,y=oy+L.z/C*cs,fx=-Math.sin(L.ry),fz=-Math.cos(L.ry),k=big?9:8;   // you: a white arrow pointing the way you face (north is up)
+ g.fillStyle='#fff';g.beginPath();g.moveTo(x+fx*k,y+fz*k);g.lineTo(x-fx*k*.6-fz*k*.6,y-fz*k*.6+fx*k*.6);g.lineTo(x-fx*k*.6+fz*k*.6,y-fz*k*.6-fx*k*.6);g.closePath();g.fill()}
+// corner map: a crisp close-up around you (explored cells only). M opens the whole floor in the middle of the screen, N hides the corner map.
+function drawMap(){const cx=L.x/C|0,cy=L.z/C|0;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)vis.add(L.f+':'+(cx+a)+','+(cy+b));
+ const cv=$('mm'),lab=$('mml');cv.style.display=lab.style.display=mapOn?'block':'none';
+ if(mapOn){const g=cv.getContext('2d'),R=6.5,cs=cv.width/(R*2),ox=cv.width/2-L.x/C*cs,oy=cv.height/2-L.z/C*cs;g.clearRect(0,0,cv.width,cv.height);
+  mapCells(g,cs,ox,oy,Math.floor(cx-R),Math.ceil(cx+R),Math.floor(cy-R),Math.ceil(cy+R),false);mapMarks(g,cs,ox,oy,false);
+  if(NF>1){g.fillStyle='#d8cfb8';g.font='bold 22px Georgia';g.textAlign='left';g.fillText('F'+(L.f+1),10,28)}}
+ const locked=document.pointerLockElement==$('c'),on=bigMap&&locked,ov=$('mapov');ov.classList.toggle('hide',!on);
+ if(locked)tip('map','Press M for the big map (it only shows rooms you have explored). N hides the corner map.');
+ if(on){const bc=$('mb'),cs=Math.max(8,Math.min(26,Math.floor(1100/W),Math.floor(720/H)));if(bc.width!=W*cs||bc.height!=H*cs){bc.width=W*cs;bc.height=H*cs}
+  const g=bc.getContext('2d');g.clearRect(0,0,bc.width,bc.height);mapCells(g,cs,0,0,0,W-1,0,H-1,true);mapMarks(g,cs,0,0,true);$('mapt').textContent=(NF>1?'Floor '+(L.f+1)+' \u2014 ':'')+'The house, as you remember it'}}
 function breathe(dt){const hid=!!L.hid;if(L.bm==null)L.bm=5;   // hold SPACE in a hiding spot to hold your breath (5 s, then you gasp)
  L.bh=hid&&!!keys.Space&&L.bm>0&&!L.bg;
  if(L.bh){L.bm=Math.max(0,L.bm-dt);if(L.bm<=0){L.bg=1;L.bh=false;sfx(900,.35,.35,null,null,'bandpass');toHost({t:'gasp'})}}
@@ -278,7 +290,7 @@ function breathe(dt){const hid=!!L.hid;if(L.bm==null)L.bm=5;   // hold SPACE in 
  $('c').style.filter=L.bh?'blur(1px) brightness(.8)':'';
  return''}
 function drawerLoot(i){let h=((SEED>>>0)^Math.imul(i+1,-1640531535))>>>0;h=Math.imul(h^h>>>15,-2048144789)>>>0;h=Math.imul(h^h>>>13,-1028477387)>>>0;h=(h^h>>>16)>>>0;const r=h/4294967296;   // same result on every machine
- return r<.32?'none':r<.62?'noise':r<.70?'noise2':r<.78?'bat':r<.90?'trap':'scare'}
+ return r<.59?'none':r<.71?'noise':r<.74?'noise2':r<.78?'bat':r<.90?'trap':'scare'}   // there are about 100 searchable spots per house now, so most are empty
 function toast(t){const e=$('ts');if(!e)return;e.textContent=t;e.style.opacity=1;clearTimeout(L.tt);L.tt=setTimeout(()=>{e.style.opacity=0},2600)}
 function searchDone(i){const o=drawerLoot(i);toHost({t:'srch',i,done:1});let m='Nothing but dust.';
  if(o=='noise'){L.dec=(L.dec||0)+1;m='A noisemaker!'}else if(o=='noise2'){L.dec=(L.dec||0)+2;m='A handful of noisemakers!'}

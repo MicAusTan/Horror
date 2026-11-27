@@ -26,7 +26,11 @@ label b{text-align:right;font-weight:400;color:var(--dim)}
 #pr{position:fixed;bottom:22%;left:0;right:0;text-align:center;z-index:2;font-size:18px;text-shadow:0 0 6px #000}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(transparent 35%,rgba(120,0,0,.85))}
 body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:radial-gradient(transparent 50%,rgba(0,0,0,.65))}
-#mm{position:fixed;top:12px;right:12px;z-index:2;opacity:.85;background:rgba(0,0,0,.45);border:1px solid #3a2f28}
+#mm{inset:auto;top:12px;right:12px;width:190px;height:190px;z-index:2;opacity:.92;background:rgba(0,0,0,.5);border:1px solid #3a2f28;border-radius:6px}   /* inset:auto matters: the global canvas rule would otherwise stretch this over the whole screen */
+#mml{position:fixed;top:208px;right:14px;z-index:2;font-size:11px;opacity:.6;text-shadow:0 0 4px #000;pointer-events:none}
+#mapov{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(5,4,3,.72);pointer-events:none}
+#mapov canvas{position:static;inset:auto;width:auto;height:auto;max-width:92vw;max-height:74vh;background:rgba(0,0,0,.55);border:1px solid #3a2f28}
+#mapt{font:400 24px 'IM Fell English',Georgia,serif;color:var(--bone)}#mapl{font-size:13px;color:var(--dim)}#mapl b{font-weight:400}
 #gr{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:.06;mix-blend-mode:overlay;image-rendering:pixelated}
 #dn{position:fixed;inset:0;pointer-events:none;z-index:1;background:rgba(80,0,0,.5);display:none}
 #pl div{padding:3px 0;border-bottom:1px solid #2a211b}
@@ -38,7 +42,7 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;back
 #ob{position:fixed;top:14px;left:16px;z-index:2;font-size:13px;line-height:1.5;text-shadow:0 0 6px #000;max-width:270px;pointer-events:none}
 </style></head><body>
 <canvas id="c"></canvas><div id="vig"></div><div id="dn"></div>
-<canvas id="gr" width="96" height="96"></canvas><canvas id="mm" width="180" height="140" style="display:none"></canvas><div id="xh" style="display:none;position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:rgba(232,223,200,.5);z-index:2;pointer-events:none"></div><div id="top"></div><div id="hint" style="position:fixed;bottom:30%;left:0;right:0;text-align:center;z-index:2;text-shadow:0 0 6px #000;opacity:.85;padding:0 8%"></div><div id="pr"></div><div id="brt" class="hide"><div id="brl"></div><div class="bar"><i id="bri"></i></div></div><div id="ob" class="hide"></div><div id="ts"></div><div id="tp"></div>
+<canvas id="gr" width="96" height="96"></canvas><canvas id="mm" width="400" height="400" style="display:none"></canvas><div id="mml" style="display:none">M: big map &middot; N: hide</div><div id="xh" style="display:none;position:fixed;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:rgba(232,223,200,.5);z-index:2;pointer-events:none"></div><div id="top"></div><div id="hint" style="position:fixed;bottom:30%;left:0;right:0;text-align:center;z-index:2;text-shadow:0 0 6px #000;opacity:.85;padding:0 8%"></div><div id="pr"></div><div id="brt" class="hide"><div id="brl"></div><div class="bar"><i id="bri"></i></div></div><div id="ob" class="hide"></div><div id="mapov" class="hide"><div id="mapt"></div><canvas id="mb"></canvas><div id="mapl"><b style="color:#fff">&#9650;</b> you &nbsp; <b style="color:#6ac">&#9679;</b> teammate &nbsp; <b style="color:#c33">&#9679;</b> downed &nbsp; &middot; &nbsp; only explored rooms are shown &nbsp; &middot; &nbsp; M or Esc: close</div></div><div id="ts"></div><div id="tp"></div>
 <div id="hud" class="hide">Stamina<div class="bar" id="st"><i></i></div>Flashlight<div class="bar" id="bat"><i></i></div></div>
 
 <div class="ov" id="menu"><div class="box">
@@ -67,14 +71,14 @@ body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;back
 <button class="g" id="back">Back</button>
 </div></div></div>
 
-<div class="ov hide" id="pause"><div class="box"><h1 id="ph">Ready?</h1><p>WASD move, Shift sprint, F flashlight, E interact, G throw noisemaker, hold Space while hiding to hold your breath, hold E on furniture to search it, hold Space at a closed door to brace it, Space while down to cry out, M map, Q spectate when down, Esc pause.</p><button id="res">Enter the house</button><h2>Settings</h2><div id="ps2"></div></div></div>
+<div class="ov hide" id="pause"><div class="box"><h1 id="ph">Ready?</h1><p>WASD move, Shift sprint, F flashlight, E interact, G throw noisemaker, hold Space while hiding to hold your breath, hold E on furniture to search it, hold Space at a closed door to brace it, Space while down to cry out, M big map, N hide the corner map, Q spectate when down, Esc pause.</p><button id="res">Enter the house</button><h2>Settings</h2><div id="ps2"></div></div></div>
 <div class="ov hide" id="end"><div class="box"><h1 id="et"></h1><p id="est"></p><button onclick="location.reload()">Back to menu</button></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
-<script src="audio.js?v=34"></script>
-<script src="monster.js?v=34"></script>
-<script src="mapgen.js?v=34"></script>
-<script src="decor.js?v=34"></script>
-<script src="cull.js?v=34"></script>
-<script src="game.js?v=34"></script></body></html>
+<script src="audio.js?v=36"></script>
+<script src="monster.js?v=36"></script>
+<script src="mapgen.js?v=36"></script>
+<script src="decor.js?v=36"></script>
+<script src="cull.js?v=36"></script>
+<script src="game.js?v=36"></script></body></html>
